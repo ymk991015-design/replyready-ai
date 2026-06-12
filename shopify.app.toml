@@ -1,0 +1,15 @@
+name = "ReplyReady AI"
+application_url = "https://YOUR-RENDER-SERVICE.onrender.com/app"
+embedded = true
+client_id = "REPLACE_WITH_SHOPIFY_CLIENT_ID"
+
+[access_scopes]
+scopes = ""
+optional_scopes = [ ]
+use_legacy_install_flow = false
+
+[auth]
+redirect_urls = [ "https://YOUR-RENDER-SERVICE.onrender.com/auth/callback" ]
+
+[webhooks]
+api_version = "2026-04"

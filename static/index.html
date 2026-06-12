@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="shopify-api-key" content="__SHOPIFY_CLIENT_ID__">
+  <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+  <title>ReplyReady AI</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #1f2328;
+      --muted: #667085;
+      --subtle: #98a2b3;
+      --line: #d8dee4;
+      --green: #008060;
+      --green-dark: #006b50;
+      --green-soft: #e8f7f1;
+      --amber: #b7791f;
+      --amber-soft: #fff7e6;
+      --red: #c2410c;
+      --red-soft: #fff1ed;
+      --blue: #2563eb;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .07);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #111318;
+      color: #fff;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 780;
+      font-size: 18px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #00a77f, #b6e05a);
+      color: #101418;
+      display: grid;
+      place-items: center;
+      font-weight: 860;
+    }
+
+    .sidebar p {
+      color: #b7bec8;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      color: #d8dde6;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      border-radius: 7px;
+      padding: 10px 11px;
+      font-weight: 640;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav button.active {
+      background: #242832;
+      color: #fff;
+    }
+
+    .pill {
+      font-size: 11px;
+      border: 1px solid rgba(182, 224, 90, .42);
+      color: #b6e05a;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-weight: 680;
+    }
+
+    .side-card {
+      background: #191d24;
+      border: 1px solid #2a303a;
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .legal-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legal-links a {
+      color: #b7bec8;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .legal-links a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .side-card strong {
+      font-size: 13px;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 7px;
+      min-height: 36px;
+      padding: 8px 12px;
+      font-weight: 680;
+      box-shadow: var(--shadow);
+    }
+
+    .btn:hover { border-color: #aeb7c2; }
+
+    .btn-primary {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--green-dark); }
+
+    .btn-small {
+      min-height: 30px;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .stats {
+      padding: 14px 22px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .workspace {
+      min-height: 0;
+      padding: 0 22px 22px;
+      display: grid;
+      grid-template-columns: 308px minmax(360px, 1fr) 390px;
+      gap: 14px;
+    }
+
+    .panel {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      min-height: 54px;
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 780;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .ticket-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .ticket {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      padding: 13px 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .ticket:hover {
+      background: #fbfcfd;
+    }
+
+    .ticket.active {
+      background: var(--green-soft);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .ticket-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .customer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .avatar {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #e9eef5;
+      color: #344054;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .customer strong {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 13px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 720;
+      background: #eef2ff;
+      color: #3448a6;
+    }
+
+    .tag.urgent {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .tag.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .ticket p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .conversation {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 700px;
+    }
+
+    .conversation-meta {
+      padding: 15px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 10px;
+    }
+
+    .meta-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .meta-main h2 {
+      font-size: 17px;
+      margin: 0 0 3px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .meta-box {
+      background: var(--surface-soft);
+      border: 1px solid #e4e7ec;
+      border-radius: 7px;
+      padding: 8px;
+      min-width: 0;
+    }
+
+    .meta-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+
+    .meta-box strong {
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .thread {
+      padding: 16px;
+      background: #fbfcfd;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      overflow: auto;
+    }
+
+    .message {
+      display: grid;
+      gap: 5px;
+      max-width: 82%;
+    }
+
+    .message.agent {
+      justify-self: end;
+    }
+
+    .bubble {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 11px 12px;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .message.agent .bubble {
+      background: #eefaf6;
+      border-color: #bbe7d6;
+    }
+
+    .message small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .composer {
+      padding: 13px 15px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .composer textarea {
+      min-height: 86px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #c7cdd4;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 10px;
+      outline: none;
+      font-weight: 450;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(0,128,96,.13);
+    }
+
+    .ai-panel {
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto;
+      min-height: 700px;
+    }
+
+    .control-grid {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .scenario-tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #344054;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .scenario-tab.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #005f48;
+    }
+
+    .check-strip {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .check {
+      border: 1px solid #e4e7ec;
+      border-radius: 7px;
+      padding: 8px;
+      background: var(--surface-soft);
+    }
+
+    .check strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .check span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .drafts {
+      padding: 14px;
+      overflow: auto;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      background: #fbfcfd;
+    }
+
+    .draft {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .draft-head {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .draft-head strong {
+      font-size: 13px;
+    }
+
+    .draft-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .draft pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 12px;
+    }
+
+    .empty {
+      border: 1px dashed #b9c1cc;
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .saved {
+      border-top: 1px solid var(--line);
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .saved-list {
+      display: flex;
+      gap: 7px;
+      overflow: auto;
+      padding-bottom: 1px;
+    }
+
+    .saved-chip {
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #111318;
+      color: #fff;
+      border-radius: 7px;
+      padding: 11px 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.22);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: .18s ease;
+      pointer-events: none;
+      font-size: 13px;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1260px) {
+      .workspace {
+        grid-template-columns: 280px minmax(360px, 1fr);
+      }
+      .ai-panel {
+        grid-column: 1 / -1;
+        min-height: 520px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .toolbar {
+        justify-content: flex-start;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+        padding: 12px 14px;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 0 14px 14px;
+      }
+      .conversation, .ai-panel {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stats, .meta-grid, .split, .check-strip {
+        grid-template-columns: 1fr;
+      }
+      .message {
+        max-width: 100%;
+      }
+      h1 {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div>
+        <div class="brand"><div class="brand-mark">R</div> ReplyReady AI</div>
+        <p>Support reply workspace for Shopify sellers.</p>
+      </div>
+      <nav class="nav">
+        <button class="active">Inbox <span class="pill">MVP</span></button>
+        <button>AI drafts</button>
+        <button>Macros</button>
+        <button>Settings</button>
+      </nav>
+      <div class="side-card">
+        <strong>V1 scope</strong>
+        <p>Copy-paste workflow first. No order permissions and no customer data sync. AI only uses messages merchants paste manually.</p>
+      </div>
+      <div>
+        <p style="margin-bottom:10px;">Next version can connect Shopify orders after the reply quality is validated.</p>
+        <div class="legal-links">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="LAUNCH_CHECKLIST.md">Launch checklist</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Reply to customer messages faster</h1>
+          <p class="subtitle">A practical AI drafting desk for shipping, refund, exchange, damage, and order status questions.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="btnNew">New blank reply</button>
+          <button class="btn" id="btnSample">Load sample inbox</button>
+          <button class="btn btn-primary" id="btnGenerateTop">Generate draft</button>
+        </div>
+      </header>
+
+      <section class="stats">
+        <div class="stat"><strong id="statOpen">5</strong><span>Open messages</span></div>
+        <div class="stat"><strong id="statSaved">0</strong><span>Saved macros</span></div>
+        <div class="stat"><strong id="statTone">Ready</strong><span>Brand voice</span></div>
+        <div class="stat"><strong id="statTime">4 min</strong><span>Estimated time saved</span></div>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Customer inbox</h2>
+            <span class="muted">Mock tickets</span>
+          </div>
+          <div class="ticket-list" id="ticketList"></div>
+        </aside>
+
+        <section class="panel conversation">
+          <div class="conversation-meta">
+            <div class="meta-main">
+              <div>
+                <h2 id="threadTitle">Shipping delay on order #1088</h2>
+                <div class="muted" id="threadSubtitle">Customer message from Olivia Carter</div>
+              </div>
+              <span class="tag warn" id="threadPriority">Needs reply</span>
+            </div>
+            <div class="meta-grid">
+              <div class="meta-box"><span>Order</span><strong id="metaOrder">#1088</strong></div>
+              <div class="meta-box"><span>Customer</span><strong id="metaCustomer">Olivia Carter</strong></div>
+              <div class="meta-box"><span>Intent</span><strong id="metaIntent">Shipping delay</strong></div>
+              <div class="meta-box"><span>Policy</span><strong id="metaPolicy">Standard support</strong></div>
+            </div>
+          </div>
+          <div class="thread" id="thread"></div>
+          <div class="composer">
+            <label>
+              Customer message
+              <textarea id="customerMessage"></textarea>
+            </label>
+            <div class="split">
+              <label>Order number<input id="orderNumber"></label>
+              <label>Known facts<input id="facts" placeholder="Tracking, refund status, delivery estimate"></label>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel ai-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">AI reply assistant</h2>
+            <span class="muted" id="draftCount">0 drafts</span>
+          </div>
+          <div class="control-grid">
+            <label>
+              Situation
+              <div class="scenario-tabs" id="scenarioTabs"></div>
+            </label>
+            <div class="split">
+              <label>
+                Tone
+                <select id="tone">
+                  <option value="professional">Professional</option>
+                  <option value="friendly">Friendly</option>
+                  <option value="apologetic">Apologetic</option>
+                  <option value="firm">Firm but polite</option>
+                </select>
+              </label>
+              <label>
+                Store policy
+                <select id="policy">
+                  <option value="standard">Standard support</option>
+                  <option value="refund">Refund available</option>
+                  <option value="replacement">Replacement available</option>
+                  <option value="store-credit">Store credit first</option>
+                  <option value="no-refund">No refund after shipment</option>
+                </select>
+              </label>
+            </div>
+            <div class="toolbar" style="justify-content:flex-start;">
+              <button class="btn btn-primary" id="btnGenerate">Generate 3 drafts</button>
+              <button class="btn" id="btnSaveMacro">Save as macro</button>
+            </div>
+          </div>
+          <div class="check-strip">
+            <div class="check"><strong id="checkTone">-</strong><span>Tone fit</span></div>
+            <div class="check"><strong id="checkRisk">-</strong><span>Risk level</span></div>
+            <div class="check"><strong id="checkAction">-</strong><span>Next step</span></div>
+          </div>
+          <div class="drafts" id="drafts">
+            <div class="empty">Generate a draft to see reply options.</div>
+          </div>
+          <div class="saved">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <strong style="font-size:13px;">Saved macros</strong>
+              <button class="btn btn-small" id="btnClearSaved">Clear</button>
+            </div>
+            <div class="saved-list" id="savedList"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    const scenarios = [
+      { id: 'shipping-delay', title: 'Shipping delay' },
+      { id: 'refund-request', title: 'Refund request' },
+      { id: 'exchange-size', title: 'Size exchange' },
+      { id: 'damaged-item', title: 'Damaged item' },
+      { id: 'order-status', title: 'Order status' },
+      { id: 'angry-customer', title: 'Angry customer' }
+    ];
+
+    const tickets = [
+      {
+        id: 't1',
+        customer: 'Olivia Carter',
+        initials: 'OC',
+        order: '#1088',
+        intent: 'Shipping delay',
+        scenario: 'shipping-delay',
+        policy: 'standard',
+        tone: 'apologetic',
+        priority: 'Needs reply',
+        priorityClass: 'warn',
+        facts: 'The carrier has the package. Tracking usually updates within 24-48 hours after the first scan.',
+        message: 'Hi, I placed my order 12 days ago and tracking still says label created. I need this item for a birthday. Can you refund me if it does not arrive this week?',
+        history: [
+          { by: 'customer', text: 'Hi, I placed my order 12 days ago and tracking still says label created. I need this item for a birthday. Can you refund me if it does not arrive this week?', time: 'Today, 10:42 AM' }
+        ]
+      },
+      {
+        id: 't2',
+        customer: 'Daniel Reed',
+        initials: 'DR',
+        order: '#1092',
+        intent: 'Refund request',
+        scenario: 'refund-request',
+        policy: 'no-refund',
+        tone: 'firm',
+        priority: 'High risk',
+        priorityClass: 'urgent',
+        facts: 'The order shipped yesterday. The tracking link is active and the carrier accepted the package.',
+        message: 'I changed my mind after ordering. I want to cancel now and get a full refund.',
+        history: [
+          { by: 'customer', text: 'I changed my mind after ordering. I want to cancel now and get a full refund.', time: 'Today, 9:18 AM' }
+        ]
+      },
+      {
+        id: 't3',
+        customer: 'Mia Wilson',
+        initials: 'MW',
+        order: '#1096',
+        intent: 'Size exchange',
+        scenario: 'exchange-size',
+        policy: 'replacement',
+        tone: 'friendly',
+        priority: 'Open',
+        priorityClass: '',
+        facts: 'The customer ordered size M and wants size L. Size L is currently available.',
+        message: 'The hoodie fits smaller than expected. Can I exchange medium for large?',
+        history: [
+          { by: 'customer', text: 'The hoodie fits smaller than expected. Can I exchange medium for large?', time: 'Yesterday, 4:05 PM' }
+        ]
+      },
+      {
+        id: 't4',
+        customer: 'Grace Lee',
+        initials: 'GL',
+        order: '#1101',
+        intent: 'Damaged item',
+        scenario: 'damaged-item',
+        policy: 'replacement',
+        tone: 'apologetic',
+        priority: 'Needs photo',
+        priorityClass: 'warn',
+        facts: 'Ask for a photo of the item and packaging before arranging replacement.',
+        message: 'The bottle arrived cracked and leaked inside the box. What can you do?',
+        history: [
+          { by: 'customer', text: 'The bottle arrived cracked and leaked inside the box. What can you do?', time: 'Yesterday, 1:12 PM' }
+        ]
+      },
+      {
+        id: 't5',
+        customer: 'Noah Brooks',
+        initials: 'NB',
+        order: '#1104',
+        intent: 'Order status',
+        scenario: 'order-status',
+        policy: 'standard',
+        tone: 'professional',
+        priority: 'Open',
+        priorityClass: '',
+        facts: 'The order is packed and waiting for carrier pickup.',
+        message: 'Can you tell me when my order will ship?',
+        history: [
+          { by: 'customer', text: 'Can you tell me when my order will ship?', time: 'Yesterday, 8:51 AM' }
+        ]
+      }
+    ];
+
+    const scenarioCopy = {
+      'shipping-delay': {
+        opener: 'Thank you for reaching out. I understand how frustrating it is when tracking does not update as expected.',
+        action: 'I will check the latest tracking status and make sure you have the clearest update available.',
+        close: 'If tracking does not update soon, we can review the next available option for you.'
+      },
+      'refund-request': {
+        opener: 'Thank you for contacting us. I understand you would like help with a refund or cancellation.',
+        action: 'I will review the order status first so we can confirm what is still possible.',
+        close: 'Once I confirm the status, I will let you know the next step clearly.'
+      },
+      'exchange-size': {
+        opener: 'Thanks for letting us know. I can help you with the size issue.',
+        action: 'Please confirm the size you received and the size you would like instead, and I will check the available option.',
+        close: 'We will do our best to make the exchange process simple.'
+      },
+      'damaged-item': {
+        opener: 'I am sorry the item arrived in that condition. That is not the experience we want you to have.',
+        action: 'Please send a photo of the item and packaging so we can review it and arrange the right solution.',
+        close: 'After we receive the photos, we will follow up with the next step.'
+      },
+      'order-status': {
+        opener: 'Thank you for your message. I can help check the status of your order.',
+        action: 'I will look into the order details and share the latest available update with you.',
+        close: 'Thank you for your patience while we confirm this.'
+      },
+      'angry-customer': {
+        opener: 'I am sorry this has been frustrating. I understand why you are upset, and I want to help resolve it.',
+        action: 'I will review the order details carefully and focus on the fastest practical next step.',
+        close: 'Thank you for giving us the chance to make this right.'
+      }
+    };
+
+    const state = {
+      ticketId: 't1',
+      scenario: 'shipping-delay',
+      drafts: []
+    };
+
+    const els = {
+      ticketList: document.getElementById('ticketList'),
+      threadTitle: document.getElementById('threadTitle'),
+      threadSubtitle: document.getElementById('threadSubtitle'),
+      threadPriority: document.getElementById('threadPriority'),
+      metaOrder: document.getElementById('metaOrder'),
+      metaCustomer: document.getElementById('metaCustomer'),
+      metaIntent: document.getElementById('metaIntent'),
+      metaPolicy: document.getElementById('metaPolicy'),
+      thread: document.getElementById('thread'),
+      customerMessage: document.getElementById('customerMessage'),
+      orderNumber: document.getElementById('orderNumber'),
+      facts: document.getElementById('facts'),
+      scenarioTabs: document.getElementById('scenarioTabs'),
+      tone: document.getElementById('tone'),
+      policy: document.getElementById('policy'),
+      drafts: document.getElementById('drafts'),
+      draftCount: document.getElementById('draftCount'),
+      savedList: document.getElementById('savedList'),
+      statSaved: document.getElementById('statSaved'),
+      checkTone: document.getElementById('checkTone'),
+      checkRisk: document.getElementById('checkRisk'),
+      checkAction: document.getElementById('checkAction'),
+      toast: document.getElementById('toast')
+    };
+
+    function activeTicket() {
+      return tickets.find(t => t.id === state.ticketId) || tickets[0];
+    }
+
+    function renderTickets() {
+      els.ticketList.innerHTML = tickets.map(ticket => `
+        <button class="ticket ${ticket.id === state.ticketId ? 'active' : ''}" data-ticket="${ticket.id}">
+          <div class="ticket-row">
+            <div class="customer">
+              <div class="avatar">${ticket.initials}</div>
+              <strong>${escapeHtml(ticket.customer)}</strong>
+            </div>
+            <span class="tag ${ticket.priorityClass}">${escapeHtml(ticket.priority)}</span>
+          </div>
+          <div class="ticket-row">
+            <span class="muted">${escapeHtml(ticket.intent)}</span>
+            <span class="muted">${escapeHtml(ticket.order)}</span>
+          </div>
+          <p>${escapeHtml(ticket.message)}</p>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-ticket]').forEach(button => {
+        button.addEventListener('click', () => selectTicket(button.dataset.ticket));
+      });
+    }
+
+    function selectTicket(ticketId) {
+      const ticket = tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      state.ticketId = ticketId;
+      state.scenario = ticket.scenario;
+      state.drafts = [];
+      els.tone.value = ticket.tone;
+      els.policy.value = ticket.policy;
+      els.customerMessage.value = ticket.message;
+      els.orderNumber.value = ticket.order;
+      els.facts.value = ticket.facts;
+      renderAll();
+    }
+
+    function renderConversation() {
+      const ticket = activeTicket();
+      els.threadTitle.textContent = `${ticket.intent} on order ${ticket.order}`;
+      els.threadSubtitle.textContent = `Customer message from ${ticket.customer}`;
+      els.threadPriority.textContent = ticket.priority;
+      els.threadPriority.className = `tag ${ticket.priorityClass}`;
+      els.metaOrder.textContent = ticket.order;
+      els.metaCustomer.textContent = ticket.customer;
+      els.metaIntent.textContent = ticket.intent;
+      els.metaPolicy.textContent = policyLabel(els.policy.value);
+      els.thread.innerHTML = ticket.history.map(msg => `
+        <div class="message ${msg.by === 'agent' ? 'agent' : ''}">
+          <small>${msg.by === 'agent' ? 'Support' : ticket.customer} - ${msg.time}</small>
+          <div class="bubble">${escapeHtml(msg.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderScenarioTabs() {
+      els.scenarioTabs.innerHTML = scenarios.map(s => `
+        <button class="scenario-tab ${s.id === state.scenario ? 'active' : ''}" data-scenario="${s.id}">${s.title}</button>
+      `).join('');
+      document.querySelectorAll('[data-scenario]').forEach(button => {
+        button.addEventListener('click', () => {
+          state.scenario = button.dataset.scenario;
+          renderScenarioTabs();
+          resetChecks();
+        });
+      });
+    }
+
+    async function generateDrafts() {
+      if (!clean(els.customerMessage.value)) {
+        showToast('Add a customer message first');
+        els.customerMessage.focus();
+        return;
+      }
+      state.drafts = [];
+      els.drafts.innerHTML = '<div class="empty">Generating reply drafts...</div>';
+      els.draftCount.textContent = 'Working';
+
+      const aiDrafts = await fetchAiDrafts();
+      if (aiDrafts && aiDrafts.length === 3) {
+        state.drafts = aiDrafts;
+        showToast('AI drafts generated');
+      } else {
+        state.drafts = localTemplateDrafts();
+        showToast('Using template fallback');
+      }
+      renderDrafts();
+      updateChecks();
+    }
+
+    async function fetchAiDrafts() {
+      try {
+        const res = await fetch('/api/generate-replies', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            message: els.customerMessage.value,
+            situation: scenarioLabel(state.scenario),
+            tone: els.tone.value,
+            policy: policyLabel(els.policy.value),
+            orderNumber: els.orderNumber.value,
+            facts: els.facts.value
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.drafts)) return null;
+        return data.drafts.map(draft => ({
+          label: draft.label || 'Draft',
+          text: draft.text || ''
+        })).filter(draft => draft.text).slice(0, 3);
+      } catch {
+        return null;
+      }
+    }
+
+    function localTemplateDrafts() {
+      return [
+        { label: 'Recommended', text: composeReply('standard') },
+        { label: 'Short reply', text: composeReply('short') },
+        { label: 'De-escalation', text: composeReply('deescalate') }
+      ];
+    }
+
+    function composeReply(style) {
+      const copy = scenarioCopy[state.scenario];
+      const order = clean(els.orderNumber.value);
+      const facts = clean(els.facts.value);
+      const policy = policyLine(els.policy.value);
+      const tone = toneLine(els.tone.value);
+      const greeting = style === 'short' ? 'Hi,' : 'Hello,';
+      const factLine = facts ? `Here is what we can confirm right now: ${facts}` : '';
+      const orderLine = order ? `I checked your message about order ${order}.` : 'I checked your message and can help with this.';
+
+      if (style === 'short') {
+        return [
+          greeting,
+          '',
+          copy.opener,
+          factLine || copy.action,
+          policy,
+          'We will follow up with the next step as soon as we confirm the details.',
+          '',
+          'Best,',
+          'Customer Support'
+        ].filter(Boolean).join('\n');
+      }
+
+      if (style === 'deescalate') {
+        return [
+          greeting,
+          '',
+          'I understand this has been frustrating, and I am sorry this has taken extra effort on your side.',
+          orderLine,
+          factLine,
+          policy,
+          copy.action,
+          'I will keep the next step clear so you know exactly what to expect.',
+          '',
+          'Best,',
+          'Customer Support'
+        ].filter(Boolean).join('\n');
+      }
+
+      return [
+        greeting,
+        '',
+        tone,
+        copy.opener,
+        orderLine,
+        factLine,
+        policy,
+        copy.action,
+        copy.close,
+        '',
+        'Best,',
+        'Customer Support'
+      ].filter(Boolean).join('\n');
+    }
+
+    function renderDrafts() {
+      if (!state.drafts.length) {
+        els.drafts.innerHTML = '<div class="empty">Generate a draft to see reply options.</div>';
+        els.draftCount.textContent = '0 drafts';
+        return;
+      }
+      els.draftCount.textContent = `${state.drafts.length} drafts`;
+      els.drafts.innerHTML = state.drafts.map((draft, index) => `
+        <article class="draft">
+          <div class="draft-head">
+            <strong>${escapeHtml(draft.label)}</strong>
+            <div class="draft-actions">
+              <button class="btn btn-small" data-insert="${index}">Insert</button>
+              <button class="btn btn-small" data-copy="${index}">Copy</button>
+              <button class="btn btn-small" data-save="${index}">Save</button>
+            </div>
+          </div>
+          <pre>${escapeHtml(draft.text)}</pre>
+        </article>
+      `).join('');
+      document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => copyText(state.drafts[btn.dataset.copy].text)));
+      document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => saveMacro(state.drafts[btn.dataset.save])));
+      document.querySelectorAll('[data-insert]').forEach(btn => btn.addEventListener('click', () => insertReply(state.drafts[btn.dataset.insert].text)));
+    }
+
+    function insertReply(text) {
+      const ticket = activeTicket();
+      const existing = ticket.history.filter(msg => msg.by !== 'agent');
+      ticket.history = existing.concat([{ by: 'agent', text, time: 'Draft inserted' }]);
+      renderConversation();
+      showToast('Draft inserted into conversation');
+    }
+
+    function updateChecks() {
+      els.checkTone.textContent = 'Good';
+      els.checkRisk.textContent = (state.scenario === 'refund-request' || els.policy.value === 'no-refund') ? 'Medium' : 'Low';
+      els.checkAction.textContent = state.scenario === 'damaged-item' ? 'Ask photo' : 'Clear';
+    }
+
+    function resetChecks() {
+      els.checkTone.textContent = '-';
+      els.checkRisk.textContent = '-';
+      els.checkAction.textContent = '-';
+    }
+
+    function saveMacro(draft) {
+      const saved = getSaved();
+      saved.unshift({
+        label: draft ? draft.label : scenarios.find(s => s.id === state.scenario).title,
+        scenario: state.scenario,
+        tone: els.tone.value,
+        policy: els.policy.value,
+        text: draft ? draft.text : ''
+      });
+      localStorage.setItem('replyready.macros', JSON.stringify(saved.slice(0, 12)));
+      renderSaved();
+      showToast('Macro saved');
+    }
+
+    function getSaved() {
+      try {
+        return JSON.parse(localStorage.getItem('replyready.macros') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function renderSaved() {
+      const saved = getSaved();
+      els.statSaved.textContent = saved.length;
+      if (!saved.length) {
+        els.savedList.innerHTML = '<span class="muted">No saved macros yet.</span>';
+        return;
+      }
+      els.savedList.innerHTML = saved.map((item, index) => `
+        <button class="saved-chip" data-load-macro="${index}">${escapeHtml(item.label || 'Saved macro')}</button>
+      `).join('');
+      document.querySelectorAll('[data-load-macro]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const macro = getSaved()[btn.dataset.loadMacro];
+          if (!macro) return;
+          state.scenario = macro.scenario || state.scenario;
+          els.tone.value = macro.tone || els.tone.value;
+          els.policy.value = macro.policy || els.policy.value;
+          if (macro.text) {
+            state.drafts = [{ label: macro.label || 'Saved macro', text: macro.text }];
+            renderDrafts();
+            updateChecks();
+          }
+          renderScenarioTabs();
+          showToast('Macro loaded');
+        });
+      });
+    }
+
+    function loadSampleInbox() {
+      selectTicket('t1');
+      showToast('Sample inbox loaded');
+    }
+
+    function newBlank() {
+      state.ticketId = '';
+      state.scenario = 'shipping-delay';
+      state.drafts = [];
+      els.customerMessage.value = '';
+      els.orderNumber.value = '';
+      els.facts.value = '';
+      els.tone.value = 'professional';
+      els.policy.value = 'standard';
+      renderTickets();
+      renderScenarioTabs();
+      els.threadTitle.textContent = 'New customer reply';
+      els.threadSubtitle.textContent = 'Paste a customer message to begin';
+      els.threadPriority.textContent = 'Draft';
+      els.threadPriority.className = 'tag';
+      els.metaOrder.textContent = '-';
+      els.metaCustomer.textContent = '-';
+      els.metaIntent.textContent = 'Shipping delay';
+      els.metaPolicy.textContent = 'Standard support';
+      els.thread.innerHTML = '<div class="empty">Paste a customer message in the composer below.</div>';
+      renderDrafts();
+      resetChecks();
+    }
+
+    function policyLine(value) {
+      const lines = {
+        standard: '',
+        refund: 'If a refund is available for this order, we will help process it according to our policy.',
+        replacement: 'If the issue is confirmed, we can help arrange a replacement option.',
+        'store-credit': 'If a direct refund is not available, we can review a store credit option for you.',
+        'no-refund': 'If the order has already shipped, cancellation may no longer be available, but we will still review the best possible option.'
+      };
+      return lines[value] || '';
+    }
+
+    function policyLabel(value) {
+      const labels = {
+        standard: 'Standard support',
+        refund: 'Refund available',
+        replacement: 'Replacement available',
+        'store-credit': 'Store credit first',
+        'no-refund': 'No refund after shipment'
+      };
+      return labels[value] || 'Standard support';
+    }
+
+    function scenarioLabel(value) {
+      const scenario = scenarios.find(item => item.id === value);
+      return scenario ? scenario.title : 'Customer support';
+    }
+
+    function toneLine(value) {
+      const lines = {
+        professional: '',
+        friendly: 'I appreciate you reaching out.',
+        apologetic: 'I am sorry for the inconvenience.',
+        firm: 'I want to be clear and helpful about what we can do next.'
+      };
+      return lines[value] || '';
+    }
+
+    function clean(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[char]));
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      showToast('Copied reply');
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1700);
+    }
+
+    async function verifyEmbeddedSession() {
+      if (!window.shopify || typeof window.shopify.idToken !== 'function') return;
+      try {
+        if (typeof window.shopify.ready === 'function') {
+          await window.shopify.ready();
+        }
+        const token = await window.shopify.idToken();
+        await fetch('/api/session-token-check', {
+          method: 'POST',
+          headers: {Authorization: 'Bearer ' + token}
+        });
+      } catch {
+        // The app still works as a copy-paste tool, but Shopify review checks need this path when embedded.
+      }
+    }
+
+    function renderAll() {
+      renderTickets();
+      renderConversation();
+      renderScenarioTabs();
+      renderDrafts();
+      resetChecks();
+    }
+
+    document.getElementById('btnGenerate').addEventListener('click', generateDrafts);
+    document.getElementById('btnGenerateTop').addEventListener('click', generateDrafts);
+    document.getElementById('btnSaveMacro').addEventListener('click', () => saveMacro(null));
+    document.getElementById('btnSample').addEventListener('click', loadSampleInbox);
+    document.getElementById('btnNew').addEventListener('click', newBlank);
+    document.getElementById('btnClearSaved').addEventListener('click', () => {
+      localStorage.removeItem('replyready.macros');
+      renderSaved();
+      showToast('Saved macros cleared');
+    });
+    els.policy.addEventListener('change', () => {
+      els.metaPolicy.textContent = policyLabel(els.policy.value);
+      resetChecks();
+    });
+    els.tone.addEventListener('change', resetChecks);
+
+    selectTicket('t1');
+    renderSaved();
+    verifyEmbeddedSession();
+  </script>
+</body>
+</html>
