@@ -86,19 +86,32 @@ https://YOUR-RENDER-SERVICE.onrender.com/terms
 
 Recommended: create a new GitHub repository for this app instead of using the AiReady repository that is already under review.
 
-From this folder:
+This folder is already initialized as a Git repository and has an initial commit. After creating an empty GitHub repository, push from this folder:
 
 ```powershell
 cd "C:\Users\WwwILL\Documents\Cowork OS\AiReady\replyready_app"
-git init
-git add .
-git commit -m "Initial ReplyReady AI app"
-git branch -M main
 git remote add origin https://github.com/YOUR_USERNAME/replyready-ai.git
 git push -u origin main
 ```
 
 Then connect this new repository to Render.
+
+If Git says `remote origin already exists`, use:
+
+```powershell
+git remote set-url origin https://github.com/YOUR_USERNAME/replyready-ai.git
+git push -u origin main
+```
+
+## Render deploy flow
+
+1. Create a new Render Web Service.
+2. Connect the new `replyready-ai` GitHub repository.
+3. Use the repository root as the root directory.
+4. Confirm the build command is `pip install -r requirements.txt`.
+5. Confirm the start command is `gunicorn app:app`.
+6. Add the environment variables listed above.
+7. Deploy, then copy the final Render URL back into `APP_BASE_URL`.
 
 ## Important limitation
 
