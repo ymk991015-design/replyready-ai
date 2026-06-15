@@ -8,6 +8,8 @@ env/
 .env.*
 !.env.example
 *.log
+*.sqlite3
+*.db
 *-preview.png
 .DS_Store
 Thumbs.db

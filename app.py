@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import sqlite3
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -22,10 +23,45 @@ SHOPIFY_SCOPES = os.environ.get("SHOPIFY_SCOPES", "")
 FLASK_SECRET = os.environ.get("FLASK_SECRET", "dev-replyready-secret")
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+DB_PATH = os.environ.get("DB_PATH", str(BASE_DIR / "replyready.sqlite3"))
 
 
 app = Flask(__name__, static_folder=None)
 app.secret_key = FLASK_SECRET
+
+
+def db_connect():
+    db_path = Path(DB_PATH)
+    if db_path.parent:
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+    return sqlite3.connect(db_path)
+
+
+def db_execute(sql, params=(), fetchone=False):
+    conn = db_connect()
+    try:
+        cur = conn.cursor()
+        cur.execute(sql, params)
+        row = cur.fetchone() if fetchone else None
+        conn.commit()
+        return row
+    finally:
+        conn.close()
+
+
+def init_db():
+    db_execute(
+        """CREATE TABLE IF NOT EXISTS installed_shops (
+            shop TEXT PRIMARY KEY,
+            access_token TEXT DEFAULT '',
+            scope TEXT DEFAULT '',
+            installed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )"""
+    )
+
+
+init_db()
 
 
 @app.after_request
@@ -60,6 +96,47 @@ def is_valid_shop(shop):
         return False
     prefix = shop[:-14]
     return bool(prefix) and all(ch in allowed for ch in prefix) and not prefix.startswith("-") and not prefix.endswith("-")
+
+
+def is_shop_installed(shop):
+    shop = normalize_shop(shop)
+    if not is_valid_shop(shop):
+        return False
+    return bool(db_execute("SELECT 1 FROM installed_shops WHERE shop=?", (shop,), fetchone=True))
+
+
+def save_shop_install(shop, access_token="", scope=""):
+    shop = normalize_shop(shop)
+    if not is_valid_shop(shop):
+        return
+    db_execute(
+        """INSERT INTO installed_shops (shop, access_token, scope, installed_at, updated_at)
+           VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+           ON CONFLICT(shop) DO UPDATE SET
+             access_token=excluded.access_token,
+             scope=excluded.scope,
+             updated_at=CURRENT_TIMESTAMP
+        """,
+        (shop, access_token or "", scope or ""),
+    )
+
+
+def exchange_shopify_access_token(shop, code):
+    if not (SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET and code):
+        return {}
+    payload = {
+        "client_id": SHOPIFY_CLIENT_ID,
+        "client_secret": SHOPIFY_CLIENT_SECRET,
+        "code": code,
+    }
+    req = Request(
+        f"https://{shop}/admin/oauth/access_token",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urlopen(req, timeout=15) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 
 def verify_shopify_hmac(args):
@@ -245,7 +322,7 @@ def generate_ai_replies(data):
 def app_home():
     shop = normalize_shop(request.args.get("shop", ""))
     embedded_request = request.args.get("embedded") == "1" or bool(request.args.get("host"))
-    if embedded_request and shop and not session.get("installed_shop"):
+    if embedded_request and shop and not is_shop_installed(shop):
         return redirect(f"/install?shop={shop}")
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     html = html.replace("__SHOPIFY_CLIENT_ID__", SHOPIFY_CLIENT_ID)
@@ -308,6 +385,7 @@ def install():
         return "Invalid shop parameter.", 400
     if not SHOPIFY_CLIENT_ID or not SHOPIFY_CLIENT_SECRET:
         session["installed_shop"] = shop
+        save_shop_install(shop)
         return redirect(f"/app?shop={shop}")
     state = create_state(shop)
     session["oauth_state"] = state
@@ -324,6 +402,7 @@ def install():
 def auth_callback():
     shop = normalize_shop(request.args.get("shop", ""))
     state = request.args.get("state", "")
+    code = request.args.get("code", "")
     if not is_valid_shop(shop):
         return "Invalid shop parameter.", 400
     if SHOPIFY_CLIENT_SECRET and request.args.get("hmac") and not verify_shopify_hmac(request.args):
@@ -331,9 +410,16 @@ def auth_callback():
     if SHOPIFY_CLIENT_SECRET and not (verify_state(state, shop) or state == session.get("oauth_state")):
         return "Invalid state parameter.", 401
 
-    # First launch is intentionally low-permission and stores only local session state.
-    # A later version can exchange the code for a token when Shopify data access is needed.
+    token_data = {}
+    try:
+        token_data = exchange_shopify_access_token(shop, code)
+    except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+        app.logger.warning("Shopify OAuth token exchange failed for %s: %s", shop, exc)
+        if SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET and code:
+            return "Could not complete Shopify authentication. Please try installing again.", 502
+
     session["installed_shop"] = shop
+    save_shop_install(shop, token_data.get("access_token", ""), token_data.get("scope", ""))
     return redirect(f"/app?shop={shop}")
 
 
