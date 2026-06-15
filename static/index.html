@@ -727,15 +727,13 @@
         <button>Settings</button>
       </nav>
       <div class="side-card">
-        <strong>V1 scope</strong>
-        <p>Copy-paste workflow first. No order permissions and no customer data sync. AI only uses messages merchants paste manually.</p>
+        <strong>Privacy-first workspace</strong>
+        <p>Draft replies from customer messages merchants enter manually. No order or customer permissions are required.</p>
       </div>
       <div>
-        <p style="margin-bottom:10px;">Next version can connect Shopify orders after the reply quality is validated.</p>
         <div class="legal-links">
           <a href="privacy.html">Privacy</a>
           <a href="terms.html">Terms</a>
-          <a href="LAUNCH_CHECKLIST.md">Launch checklist</a>
         </div>
       </div>
     </aside>
@@ -748,23 +746,22 @@
         </div>
         <div class="toolbar">
           <button class="btn" id="btnNew">New blank reply</button>
-          <button class="btn" id="btnSample">Load sample inbox</button>
           <button class="btn btn-primary" id="btnGenerateTop">Generate draft</button>
         </div>
       </header>
 
       <section class="stats">
-        <div class="stat"><strong id="statOpen">5</strong><span>Open messages</span></div>
+        <div class="stat"><strong id="statOpen">0</strong><span>Open messages</span></div>
         <div class="stat"><strong id="statSaved">0</strong><span>Saved macros</span></div>
         <div class="stat"><strong id="statTone">Ready</strong><span>Brand voice</span></div>
-        <div class="stat"><strong id="statTime">4 min</strong><span>Estimated time saved</span></div>
+        <div class="stat"><strong id="statTime">0 min</strong><span>Estimated time saved</span></div>
       </section>
 
       <section class="workspace">
         <aside class="panel">
           <div class="panel-head">
             <h2 class="panel-title">Customer inbox</h2>
-            <span class="muted">Mock tickets</span>
+            <span class="muted">Manual workspace</span>
           </div>
           <div class="ticket-list" id="ticketList"></div>
         </aside>
@@ -773,14 +770,14 @@
           <div class="conversation-meta">
             <div class="meta-main">
               <div>
-                <h2 id="threadTitle">Shipping delay on order #1088</h2>
-                <div class="muted" id="threadSubtitle">Customer message from Olivia Carter</div>
+                <h2 id="threadTitle">New customer reply</h2>
+                <div class="muted" id="threadSubtitle">Paste a customer message to begin</div>
               </div>
-              <span class="tag warn" id="threadPriority">Needs reply</span>
+              <span class="tag" id="threadPriority">Draft</span>
             </div>
             <div class="meta-grid">
-              <div class="meta-box"><span>Order</span><strong id="metaOrder">#1088</strong></div>
-              <div class="meta-box"><span>Customer</span><strong id="metaCustomer">Olivia Carter</strong></div>
+              <div class="meta-box"><span>Order</span><strong id="metaOrder">-</strong></div>
+              <div class="meta-box"><span>Customer</span><strong id="metaCustomer">-</strong></div>
               <div class="meta-box"><span>Intent</span><strong id="metaIntent">Shipping delay</strong></div>
               <div class="meta-box"><span>Policy</span><strong id="metaPolicy">Standard support</strong></div>
             </div>
@@ -987,9 +984,10 @@
     };
 
     const state = {
-      ticketId: 't1',
+      ticketId: '',
       scenario: 'shipping-delay',
-      drafts: []
+      drafts: [],
+      sampleLoaded: false
     };
 
     const els = {
@@ -1011,7 +1009,9 @@
       drafts: document.getElementById('drafts'),
       draftCount: document.getElementById('draftCount'),
       savedList: document.getElementById('savedList'),
+      statOpen: document.getElementById('statOpen'),
       statSaved: document.getElementById('statSaved'),
+      statTime: document.getElementById('statTime'),
       checkTone: document.getElementById('checkTone'),
       checkRisk: document.getElementById('checkRisk'),
       checkAction: document.getElementById('checkAction'),
@@ -1023,6 +1023,10 @@
     }
 
     function renderTickets() {
+      if (!state.sampleLoaded) {
+        els.ticketList.innerHTML = '<div class="empty" style="margin:14px;">No messages loaded. Use New blank reply to draft from a pasted customer message.</div>';
+        return;
+      }
       els.ticketList.innerHTML = tickets.map(ticket => `
         <button class="ticket ${ticket.id === state.ticketId ? 'active' : ''}" data-ticket="${ticket.id}">
           <div class="ticket-row">
@@ -1228,6 +1232,20 @@
 
     function insertReply(text) {
       const ticket = activeTicket();
+      if (!state.sampleLoaded || !state.ticketId) {
+        els.thread.innerHTML = `
+          <div class="message">
+            <small>Customer - pasted message</small>
+            <div class="bubble">${escapeHtml(els.customerMessage.value || 'Customer message')}</div>
+          </div>
+          <div class="message agent">
+            <small>Support - draft inserted</small>
+            <div class="bubble">${escapeHtml(text)}</div>
+          </div>
+        `;
+        showToast('Draft inserted into conversation');
+        return;
+      }
       const existing = ticket.history.filter(msg => msg.by !== 'agent');
       ticket.history = existing.concat([{ by: 'agent', text, time: 'Draft inserted' }]);
       renderConversation();
@@ -1297,14 +1315,20 @@
     }
 
     function loadSampleInbox() {
+      state.sampleLoaded = true;
+      els.statOpen.textContent = String(tickets.length);
+      els.statTime.textContent = '4 min';
       selectTicket('t1');
-      showToast('Sample inbox loaded');
+      showToast('Example inbox loaded');
     }
 
     function newBlank() {
       state.ticketId = '';
       state.scenario = 'shipping-delay';
       state.drafts = [];
+      state.sampleLoaded = false;
+      els.statOpen.textContent = '0';
+      els.statTime.textContent = '0 min';
       els.customerMessage.value = '';
       els.orderNumber.value = '';
       els.facts.value = '';
@@ -1424,7 +1448,8 @@
     document.getElementById('btnGenerate').addEventListener('click', generateDrafts);
     document.getElementById('btnGenerateTop').addEventListener('click', generateDrafts);
     document.getElementById('btnSaveMacro').addEventListener('click', () => saveMacro(null));
-    document.getElementById('btnSample').addEventListener('click', loadSampleInbox);
+    const sampleButton = document.getElementById('btnSample');
+    if (sampleButton) sampleButton.addEventListener('click', loadSampleInbox);
     document.getElementById('btnNew').addEventListener('click', newBlank);
     document.getElementById('btnClearSaved').addEventListener('click', () => {
       localStorage.removeItem('replyready.macros');
@@ -1437,7 +1462,7 @@
     });
     els.tone.addEventListener('change', resetChecks);
 
-    selectTicket('t1');
+    newBlank();
     renderSaved();
     verifyEmbeddedSession();
   </script>
