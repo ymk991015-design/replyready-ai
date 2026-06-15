@@ -54,11 +54,26 @@ def init_db():
         """CREATE TABLE IF NOT EXISTS installed_shops (
             shop TEXT PRIMARY KEY,
             access_token TEXT DEFAULT '',
+            refresh_token TEXT DEFAULT '',
+            expires_at INTEGER DEFAULT 0,
+            refresh_token_expires_at INTEGER DEFAULT 0,
             scope TEXT DEFAULT '',
             installed_at TEXT DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         )"""
     )
+    conn = db_connect()
+    try:
+        existing = {row[1] for row in conn.execute("PRAGMA table_info(installed_shops)").fetchall()}
+    finally:
+        conn.close()
+    for column, definition in {
+        "refresh_token": "TEXT DEFAULT ''",
+        "expires_at": "INTEGER DEFAULT 0",
+        "refresh_token_expires_at": "INTEGER DEFAULT 0",
+    }.items():
+        if column not in existing:
+            db_execute(f"ALTER TABLE installed_shops ADD COLUMN {column} {definition}")
 
 
 init_db()
@@ -105,19 +120,27 @@ def is_shop_installed(shop):
     return bool(db_execute("SELECT 1 FROM installed_shops WHERE shop=?", (shop,), fetchone=True))
 
 
-def save_shop_install(shop, access_token="", scope=""):
+def save_shop_install(shop, access_token="", scope="", refresh_token="", expires_in=0, refresh_token_expires_in=0):
     shop = normalize_shop(shop)
     if not is_valid_shop(shop):
         return
+    now = int(time.time())
+    expires_at = now + int(expires_in or 0) if expires_in else 0
+    refresh_token_expires_at = now + int(refresh_token_expires_in or 0) if refresh_token_expires_in else 0
     db_execute(
-        """INSERT INTO installed_shops (shop, access_token, scope, installed_at, updated_at)
-           VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        """INSERT INTO installed_shops (
+             shop, access_token, refresh_token, expires_at, refresh_token_expires_at, scope, installed_at, updated_at
+           )
+           VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
            ON CONFLICT(shop) DO UPDATE SET
              access_token=excluded.access_token,
+             refresh_token=excluded.refresh_token,
+             expires_at=excluded.expires_at,
+             refresh_token_expires_at=excluded.refresh_token_expires_at,
              scope=excluded.scope,
              updated_at=CURRENT_TIMESTAMP
         """,
-        (shop, access_token or "", scope or ""),
+        (shop, access_token or "", refresh_token or "", expires_at, refresh_token_expires_at, scope or ""),
     )
 
 
@@ -128,6 +151,7 @@ def exchange_shopify_access_token(shop, code):
         "client_id": SHOPIFY_CLIENT_ID,
         "client_secret": SHOPIFY_CLIENT_SECRET,
         "code": code,
+        "expiring": 1,
     }
     req = Request(
         f"https://{shop}/admin/oauth/access_token",
@@ -419,7 +443,14 @@ def auth_callback():
             return "Could not complete Shopify authentication. Please try installing again.", 502
 
     session["installed_shop"] = shop
-    save_shop_install(shop, token_data.get("access_token", ""), token_data.get("scope", ""))
+    save_shop_install(
+        shop,
+        token_data.get("access_token", ""),
+        token_data.get("scope", ""),
+        token_data.get("refresh_token", ""),
+        token_data.get("expires_in", 0),
+        token_data.get("refresh_token_expires_in", 0),
+    )
     return redirect(f"/app?shop={shop}")
 
 
